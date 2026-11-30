@@ -96,6 +96,17 @@ export default function App() {
         await signOut(auth);
         return; // signOut er por abar eta null user diye cholbe
       }
+
+      // Login page agey success animation dekhabe, tarpor app khulbe
+      let celebrate = false;
+      try {
+        celebrate = !!u && sessionStorage.getItem("er_celebrate") === "1";
+        if (celebrate) sessionStorage.removeItem("er_celebrate");
+      } catch {
+        /* ignore */
+      }
+      if (celebrate) await new Promise((r) => setTimeout(r, 1700));
+
       if (u) {
         touch();
         setNotice("");
