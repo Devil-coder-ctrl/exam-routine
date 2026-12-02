@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
-import { auth } from "./firebase";
+import { auth, db } from "./firebase";
 import {
   onAuthStateChanged,
   signOut,
   sendEmailVerification,
 } from "firebase/auth";
+import { collection, query, getDocs, limit } from "firebase/firestore";
 import Login from "./Login";
 import Search from "./Search";
+import Mine from "./Mine";
 import Upload from "./Upload";
 import Footer from "./Footer";
 import InstallApp from "./InstallApp";
+import { Defs } from "./ExamCards";
+import { loadFile, saveFile } from "./store";
 import { touch, sessionExpired, forgetSession } from "./session";
 
 const ADMIN_EMAIL = "rahidahmedrokon60@gmail.com"; // shudhu button dekhanor jonno, asol lock Firestore rules e
@@ -83,6 +87,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [local, setLocal] = useState(null); // user er upload kora file { name, rows }
+  const [published, setPublished] = useState(null); // website e routine ache kina (null = dekhchi)
   const [notice, setNotice] = useState("");
   const [, setTick] = useState(0);
 
@@ -149,8 +154,34 @@ export default function App() {
     };
   }, [user]);
 
+  // Login korle ei device e save kora file ta fire ashe
+  useEffect(() => {
+    setLocal(user ? loadFile(user.uid) : null);
+  }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Website e admin er routine publish kora ache kina (1 ta read)
+  useEffect(() => {
+    if (!user || !user.emailVerified) return undefined;
+    let alive = true;
+    getDocs(query(collection(db, "routines"), limit(1)))
+      .then((s) => alive && setPublished(!s.empty))
+      .catch(() => alive && setPublished(true)); // error hole dhore nei ache, jate bhoy na pay
+    return () => {
+      alive = false;
+    };
+  }, [user?.uid, user?.emailVerified]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (loading) return <p style={{ padding: 24 }}>Loading...</p>;
   if (!user) return <Login notice={notice} />;
+
+  // user er file ar device e save kore rakhe (logout e muche na, shudhu "Remove this file" e muche)
+  const setLocalSaved = (v) => {
+    setLocal((prev) => {
+      const next = typeof v === "function" ? v(prev) : v;
+      saveFile(user.uid, next);
+      return next;
+    });
+  };
 
   // Log out button = puro logout, auto login hobe na
   const logout = () => {
@@ -172,6 +203,9 @@ export default function App() {
 
   const isAdmin =
     (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  // website e routine nai, ar user nijeo file dey ni: prothome file chai
+  const needsFile = published === false && !local;
 
   return (
     <>
@@ -208,8 +242,27 @@ export default function App() {
       </header>
 
       <main className="page">
-        <Search local={local} clearLocal={() => setLocal(null)} />
-        <Upload isAdmin={isAdmin} local={local} setLocal={setLocal} />
+        <Defs />
+        {needsFile ? (
+          <Upload
+            featured
+            isAdmin={isAdmin}
+            local={local}
+            setLocal={setLocalSaved}
+            onPublished={() => setPublished(true)}
+          />
+        ) : (
+          <>
+            <Search local={local} clearLocal={() => setLocalSaved(null)} />
+            <Mine uid={user.uid} local={local} />
+            <Upload
+              isAdmin={isAdmin}
+              local={local}
+              setLocal={setLocalSaved}
+              onPublished={() => setPublished(true)}
+            />
+          </>
+        )}
       </main>
 
       <Footer />

@@ -25,7 +25,13 @@ const UploadIcon = () => (
   </svg>
 );
 
-export default function Upload({ isAdmin, local, setLocal }) {
+export default function Upload({
+  isAdmin,
+  local,
+  setLocal,
+  featured = false,
+  onPublished,
+}) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [replace, setReplace] = useState(true);
@@ -124,6 +130,7 @@ export default function Upload({ isAdmin, local, setLocal }) {
         `Published ${clean.length} exams for everyone.` +
           (skipped ? ` ${skipped} skipped (course or date missing).` : ""),
       );
+      onPublished?.(); // App ke jani je ekhon website e routine ache
     } catch (err) {
       console.error(err);
       setStatus(
@@ -134,11 +141,16 @@ export default function Upload({ isAdmin, local, setLocal }) {
   };
 
   return (
-    <section className="panel-card">
-      <h3>Upload a routine file</h3>
+    <section className={"panel-card" + (featured ? " featured" : "")}>
+      <h3>
+        {featured
+          ? "Start here: add your routine file"
+          : "Upload a routine file"}
+      </h3>
       <p className="sub">
-        PDF, Excel, Word, CSV, or a photo. The file is read on your device, and
-        you can search it right away.
+        {featured
+          ? "No routine is published on the website yet. Upload the routine file (PDF, Excel, Word, CSV, or a photo). The app reads it on your device and keeps it here for next time."
+          : "PDF, Excel, Word, CSV, or a photo. The file is read on your device, and you can search it right away."}
       </p>
 
       <div
