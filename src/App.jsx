@@ -52,7 +52,7 @@ function VerifyEmail({ user, onDone, onLogout }) {
 
   return (
     <div className="verify">
-      <div className="auth-card">
+      <div className="vcard">
         <h2>Verify your email</h2>
         <p className="sub">
           We sent a link to <strong>{user.email}</strong>. Open it, then come
@@ -63,14 +63,14 @@ function VerifyEmail({ user, onDone, onLogout }) {
             {msg}
           </p>
         )}
-        <div className="gap">
-          <button className="btn" onClick={check} disabled={busy}>
+        <div className="stack-gap">
+          <button className="btn-go" onClick={check} disabled={busy}>
             {busy ? "Checking..." : "I have verified"}
           </button>
-          <button className="btn ghost" onClick={resend}>
+          <button className="btn-ghost" onClick={resend}>
             Send the email again
           </button>
-          <button className="btn ghost" onClick={onLogout}>
+          <button className="btn-ghost" onClick={onLogout}>
             Log out
           </button>
         </div>
@@ -180,8 +180,8 @@ export default function App() {
           <span className="logo">
             <svg
               viewBox="0 0 24 24"
-              width="20"
-              height="20"
+              width="18"
+              height="18"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -196,12 +196,14 @@ export default function App() {
           <span>Exam Routine</span>
         </div>
         <div className="who">
+          <InstallApp />
+          <span className="email">{user.email}</span>
           <span className="avatar" aria-hidden="true">
             {user.email[0].toUpperCase()}
           </span>
-          <span className="email">{user.email}</span>
-          <InstallApp />
-          <button onClick={logout}>Log out</button>
+          <button className="ghost-btn" onClick={logout}>
+            Log out
+          </button>
         </div>
       </header>
 

@@ -13,8 +13,8 @@ export default defineConfig({
         short_name: "Exam Routine",
         description:
           "Search your exam date, day, time and room by course code.",
-        theme_color: "#4f46e5",
-        background_color: "#f7f8fa",
+        theme_color: "#05060f",
+        background_color: "#05060f",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",

@@ -11,16 +11,29 @@ const MSG = {
     "Old .doc and .xls files are not supported. Open the file and save it as .docx or .xlsx, then upload again.",
 };
 
+const UploadIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+  </svg>
+);
+
 export default function Upload({ isAdmin, local, setLocal }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [replace, setReplace] = useState(true);
   const [showTable, setShowTable] = useState(false);
+  const [over, setOver] = useState(false);
 
-  const handleFile = async (e) => {
-    const input = e.target;
-    const file = input.files[0];
-    if (!file) return;
+  const processFile = async (file) => {
+    if (!file || busy) return;
     setBusy(true);
     setStatus("Reading file...");
     try {
@@ -46,6 +59,11 @@ export default function Upload({ isAdmin, local, setLocal }) {
       );
     }
     setBusy(false);
+  };
+
+  const handleFile = async (e) => {
+    const input = e.target;
+    await processFile(input.files[0]);
     input.value = "";
   };
 
@@ -109,26 +127,46 @@ export default function Upload({ isAdmin, local, setLocal }) {
     } catch (err) {
       console.error(err);
       setStatus(
-        "Publish failed. Check that you are logged in as the admin email used in the Firestore rules.",
+        "Publish failed. Check that you are logged in as the admin used in the Firestore rules.",
       );
     }
     setBusy(false);
   };
 
   return (
-    <section className="admin">
+    <section className="panel-card">
       <h3>Upload a routine file</h3>
       <p className="sub">
-        Use a CSV, Excel, Word, PDF, or a photo. The file is read on your
-        device, and you can search it right away.
+        PDF, Excel, Word, CSV, or a photo. The file is read on your device, and
+        you can search it right away.
       </p>
 
-      <label className={"file-btn" + (busy ? " disabled" : "")}>
-        <span>{busy ? "Please wait..." : "Choose file"}</span>
-        <input type="file" onChange={handleFile} disabled={busy} />
-      </label>
+      <div
+        className={"drop" + (over ? " is-over" : "")}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          processFile(e.dataTransfer.files[0]);
+        }}
+      >
+        <UploadIcon />
+        <p className="hint">Drop your file here, or</p>
+        <label className={"file-btn" + (busy ? " disabled" : "")}>
+          <span>{busy ? "Please wait..." : "Choose file"}</span>
+          <input type="file" onChange={handleFile} disabled={busy} />
+        </label>
+      </div>
 
-      {status && <p className="status">{status}</p>}
+      {status && (
+        <p className="status" role="status">
+          {status}
+        </p>
+      )}
 
       {isAdmin && local && (
         <div className="publish">
@@ -176,7 +214,7 @@ export default function Upload({ isAdmin, local, setLocal }) {
                             onChange={(e) => edit(i, f, e.target.value)}
                             style={
                               f === "date" && !toDate(r.date)
-                                ? { borderColor: "#b3261e" }
+                                ? { borderColor: "#ff5d73" }
                                 : null
                             }
                           />
@@ -206,7 +244,7 @@ export default function Upload({ isAdmin, local, setLocal }) {
             />
             <span>Replace the old routine</span>
           </label>
-          <button className="btn" onClick={publish} disabled={busy}>
+          <button className="btn-go" onClick={publish} disabled={busy}>
             Publish {local.rows.length} exams for everyone
           </button>
         </div>
