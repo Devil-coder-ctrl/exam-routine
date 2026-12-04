@@ -947,3 +947,139 @@ input {
   color: var(--muted);
   font-size: 0.85rem;
 }
+/* ---------- Clash warning ---------- */
+.clash-banner {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  background: rgba(255, 93, 115, 0.1);
+  border: 1px solid rgba(255, 93, 115, 0.4);
+  border-radius: 16px;
+  color: #ffb3bd;
+  font-size: 0.9rem;
+}
+.clash-banner b {
+  color: #ff8a99;
+  font-size: 0.95rem;
+}
+.clash-banner ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.clash-banner li + li {
+  margin-top: 4px;
+}
+.clash-banner p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.clash-banner ul + p,
+.clash-banner p + p {
+  margin-top: 4px;
+}
+
+.card.has-clash {
+  border-color: rgba(255, 93, 115, 0.55);
+}
+.clash-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: #ff8a99;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.clash-tag svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* ---------- Share ---------- */
+.cal-all .cal {
+  margin-top: 0;
+}
+.cal-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- Print: shudhu "My exams" table chhapbe ---------- */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body {
+    font-size: 11pt;
+  }
+  .topbar,
+  .site-footer,
+  .install {
+    display: none !important;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .page > *:not(.mine) {
+    display: none !important;
+  }
+  .mine {
+    margin: 0;
+  }
+  .mine > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    color: #000;
+    font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  }
+  .print-sheet h1 {
+    margin: 0 0 4px;
+    color: #000;
+    font-family: inherit;
+    font-size: 20pt;
+  }
+  .print-sheet p {
+    margin: 0 0 12px;
+    color: #444;
+    font-size: 10pt;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    padding: 6px;
+    border-bottom: 1px solid #bbb;
+    text-align: left;
+    vertical-align: top;
+  }
+  .print-sheet th {
+    border-bottom: 2px solid #000;
+  }
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+  .print-sheet tr.is-clash td {
+    background: #fde8ea;
+  }
+  .pclash {
+    color: #b00020;
+    font-size: 9pt;
+  }
+}

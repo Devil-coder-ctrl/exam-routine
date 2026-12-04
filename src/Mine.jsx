@@ -4,6 +4,9 @@ import { collection, query, where, getDocs, limit } from "firebase/firestore";
 import { courseKey } from "./utils";
 import { loadCourses, saveCourses } from "./store";
 import { saveIcs } from "./calendar";
+import { findClashes, examKey } from "./clash";
+import { dayLabel } from "./share";
+import ShareMenu, { PrintSheet } from "./ShareMenu";
 import {
   ExamCard,
   IconSearch,
@@ -62,7 +65,7 @@ export default function Mine({ uid, local }) {
         }
         const seen = new Set();
         found = found.filter((r) => {
-          const k = `${r.course}|${r.date}|${r.time}`;
+          const k = examKey(r);
           if (seen.has(k)) return false;
           seen.add(k);
           return true;
@@ -120,6 +123,7 @@ export default function Mine({ uid, local }) {
   const nextIndex = rows.findIndex((r) => stateOf(r) === "upcoming");
   const next = nextIndex >= 0 ? rows[nextIndex] : null;
   const upcoming = rows.filter((r) => stateOf(r) !== "past");
+  const clash = findClashes(rows);
 
   const addAll = async () => {
     await saveIcs(upcoming, "my-exams");
@@ -225,12 +229,36 @@ export default function Mine({ uid, local }) {
             )}
           </div>
 
+          {clash.pairs.length > 0 && (
+            <div className="clash-banner" role="status">
+              <b>
+                {clash.pairs.length} exam{" "}
+                {clash.pairs.length === 1 ? "clash" : "clashes"}
+              </b>
+              <ul>
+                {clash.pairs.slice(0, 5).map((p, i) => (
+                  <li key={i}>
+                    {dayLabel(p.a)}: {p.a.course} ({p.a.time}) and {p.b.course}{" "}
+                    ({p.b.time})
+                  </li>
+                ))}
+              </ul>
+              {clash.pairs.length > 5 && (
+                <p>and {clash.pairs.length - 5} more.</p>
+              )}
+              <p>
+                You cannot sit both. Tell your department as early as you can.
+              </p>
+            </div>
+          )}
+
           {upcoming.length > 0 && (
             <div className="cal-all">
               <button type="button" className="cal-btn" onClick={addAll}>
                 <IconCalPlus /> Add {upcoming.length} upcoming{" "}
                 {upcoming.length === 1 ? "exam" : "exams"} to calendar
               </button>
+              <ShareMenu rows={upcoming} withMap={clash.withMap} />
               {calMsg && <span role="status">{calMsg}</span>}
             </div>
           )}
@@ -240,11 +268,16 @@ export default function Mine({ uid, local }) {
               <ExamCard
                 r={r}
                 isNext={i === nextIndex}
-                key={`${r.course}-${r.date}-${r.time}-${i}`}
+                clashWith={clash.withMap[examKey(r)] || []}
+                key={`${examKey(r)}-${i}`}
               />
             ))}
           </div>
         </>
+      )}
+
+      {upcoming.length > 0 && (
+        <PrintSheet rows={upcoming} withMap={clash.withMap} />
       )}
     </section>
   );

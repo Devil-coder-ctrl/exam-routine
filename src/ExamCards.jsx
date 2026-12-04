@@ -254,15 +254,28 @@ function CalMenu({ r }) {
   );
 }
 
-export function ExamCard({ r, isNext = false }) {
+const IconWarn = () => (
+  <svg viewBox="0 0 24 24" {...icon} aria-hidden="true">
+    <path d="M12 3l10 18H2L12 3z" />
+    <path d="M12 10v5M12 18.5v.01" />
+  </svg>
+);
+
+export function ExamCard({ r, isNext = false, clashWith = [] }) {
   const d = toDate(r.date);
   const info = countdown(r);
   const past = stateOf(r) === "past";
+  const clash = clashWith.length > 0;
   const weekday = d ? d.toLocaleDateString("en-GB", { weekday: "long" }) : "";
 
   return (
     <article
-      className={"card" + (isNext ? " is-next" : "") + (past ? " is-past" : "")}
+      className={
+        "card" +
+        (isNext ? " is-next" : "") +
+        (past ? " is-past" : "") +
+        (clash ? " has-clash" : "")
+      }
     >
       <div className="when-date">
         {d ? (
@@ -308,6 +321,12 @@ export function ExamCard({ r, isNext = false }) {
             </span>
           )}
         </div>
+        {clash && (
+          <p className="clash-tag">
+            <IconWarn />
+            Clashes with {clashWith.join(", ")}
+          </p>
+        )}
         {!past && <CalMenu r={r} />}
       </div>
 
