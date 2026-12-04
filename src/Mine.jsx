@@ -3,7 +3,15 @@ import { db } from "./firebase";
 import { collection, query, where, getDocs, limit } from "firebase/firestore";
 import { courseKey } from "./utils";
 import { loadCourses, saveCourses } from "./store";
-import { ExamCard, IconSearch, startAt, stateOf, leftText } from "./ExamCards";
+import { saveIcs } from "./calendar";
+import {
+  ExamCard,
+  IconSearch,
+  IconCalPlus,
+  startAt,
+  stateOf,
+  leftText,
+} from "./ExamCards";
 
 // "CSE263.2" (section shoho) = exact match. "CSE263" = oi course er shob section
 const matches = (r, c) => {
@@ -33,6 +41,7 @@ export default function Mine({ uid, local }) {
   const [rows, setRows] = useState([]);
   const [busy, setBusy] = useState(false);
   const [loadErr, setLoadErr] = useState("");
+  const [calMsg, setCalMsg] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -94,12 +103,14 @@ export default function Mine({ uid, local }) {
     saveCourses(uid, next);
     setText("");
     setErr("");
+    setCalMsg("");
   };
 
   const remove = (c) => {
     const next = courses.filter((x) => x !== c);
     setCourses(next);
     saveCourses(uid, next);
+    setCalMsg("");
   };
 
   const missing =
@@ -108,6 +119,14 @@ export default function Mine({ uid, local }) {
       : courses.filter((c) => !rows.some((r) => matches(r, c)));
   const nextIndex = rows.findIndex((r) => stateOf(r) === "upcoming");
   const next = nextIndex >= 0 ? rows[nextIndex] : null;
+  const upcoming = rows.filter((r) => stateOf(r) !== "past");
+
+  const addAll = async () => {
+    await saveIcs(upcoming, "my-exams");
+    setCalMsg(
+      "Calendar file ready. Open it to add all your exams with reminders.",
+    );
+  };
 
   return (
     <section className="mine">
@@ -205,6 +224,17 @@ export default function Mine({ uid, local }) {
               <span className="pill pill-done">All finished</span>
             )}
           </div>
+
+          {upcoming.length > 0 && (
+            <div className="cal-all">
+              <button type="button" className="cal-btn" onClick={addAll}>
+                <IconCalPlus /> Add {upcoming.length} upcoming{" "}
+                {upcoming.length === 1 ? "exam" : "exams"} to calendar
+              </button>
+              {calMsg && <span role="status">{calMsg}</span>}
+            </div>
+          )}
+
           <div className="cards">
             {rows.map((r, i) => (
               <ExamCard

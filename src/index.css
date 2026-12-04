@@ -870,3 +870,80 @@ input {
     width: 100%;
   }
 }
+/* ---------- Add to calendar ---------- */
+.cal {
+  position: relative;
+  margin-top: 10px;
+}
+.cal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 13px;
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.cal-btn:hover {
+  border-color: var(--c1);
+}
+.cal-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--c1);
+}
+
+.cal-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(290px, 78vw);
+  padding: 6px;
+  background: #0d1024;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.7);
+}
+.cal-menu a,
+.cal-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cal-menu a:hover,
+.cal-menu button:hover {
+  background: var(--glass-2);
+}
+.cal-menu p {
+  margin: 4px 12px 8px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.cal-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

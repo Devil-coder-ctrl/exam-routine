@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { toDate, startMinutes, endMinutes } from "./utils";
+import { googleUrl, saveIcs } from "./calendar";
 
 const WINDOW_MIN = 14 * 24 * 60; // ring fills up over the last 14 days
 
@@ -154,6 +156,12 @@ const IconCal = () => (
     <path d="M8 2v4M16 2v4M3 10h18" />
   </svg>
 );
+export const IconCalPlus = () => (
+  <svg viewBox="0 0 24 24" {...icon} aria-hidden="true">
+    <rect x="3" y="4" width="18" height="17" rx="3" />
+    <path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5" />
+  </svg>
+);
 const IconClock = () => (
   <svg viewBox="0 0 24 24" {...icon} aria-hidden="true">
     <circle cx="12" cy="12" r="9" />
@@ -178,6 +186,73 @@ export const IconSearch = () => (
     <path d="m20 20-3.5-3.5" />
   </svg>
 );
+
+/* "Add to calendar" button with a small menu */
+function CalMenu({ r }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const url = googleUrl(r);
+  if (!url) return null; // date thik na thakle button dekhabe na
+
+  return (
+    <div className="cal" ref={ref}>
+      <button
+        type="button"
+        className="cal-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <IconCalPlus /> Add to calendar
+      </button>
+
+      {open && (
+        <div className="cal-menu" role="menu">
+          <a
+            role="menuitem"
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            Google Calendar
+          </a>
+          <button
+            role="menuitem"
+            type="button"
+            onClick={async () => {
+              await saveIcs([r], r.course);
+              setOpen(false);
+            }}
+          >
+            Apple, Outlook, phone (.ics)
+          </button>
+          <p>
+            The .ics file adds reminders 1 day and 2 hours before. Google
+            Calendar uses your own default reminder.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function ExamCard({ r, isNext = false }) {
   const d = toDate(r.date);
@@ -233,6 +308,7 @@ export function ExamCard({ r, isNext = false }) {
             </span>
           )}
         </div>
+        {!past && <CalMenu r={r} />}
       </div>
 
       <CountRing info={info} />
